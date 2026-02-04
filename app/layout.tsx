@@ -7,6 +7,11 @@ export const metadata = {
   description: "World-class alcoholic and non-alcoholic beverages from Africa",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -16,7 +21,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <Header />
-        <main className="pt-20 min-h-screen">{children}</main>
+        <main className="pt-14 sm:pt-16 md:pt-20 min-h-screen w-full">{children}</main>
         <Footer />
       </body>
     </html>
