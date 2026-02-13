@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum ProductCategory {
+  WINE
+  BEER
+  SPIRITS
+  SODAS
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          UserRole  @default(USER)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  createdProducts Product[] @relation("ProductCreator")
+  updatedProducts Product[] @relation("ProductUpdater")
+  storeId        String?
+  store          Store?    @relation(fields: [storeId], references: [id])
+  
+  @@map("users")
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  category      ProductCategory
+  sku           String    @unique
+  price         Float
+  cost          Float?
+  imageUrl      String?
+  isActive      Boolean   @default(true)
+  
+  // Relations
+  inventories   ProductInventory[]
+  createdBy     User      @relation("ProductCreator", fields: [createdById], references: [id])
+  createdById   String
+  updatedBy     User?     @relation("ProductUpdater", fields: [updatedById], references: [id])
+  updatedById   String?
+  storeId       String?
+  store         Store?    @relation(fields: [storeId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("products")
+}
+
+model Store {
+  id            String    @id @default(cuid())
+  name          String    @unique
+  location      String
+  isActive      Boolean   @default(true)
+  
+  // Relations
+  inventories   ProductInventory[]
+  users         User[]
+  products      Product[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("stores")
+}
+
+model ProductInventory {
+  id            String    @id @default(cuid())
+  productId     String
+  storeId       String
+  quantity      Int       @default(0)
+  minStockLevel Int       @default(10)
+  maxStockLevel Int?
+  
+  // Relations
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  
+  updatedAt     DateTime  @updatedAt
+  
+  @@unique([productId, storeId])
+  @@map("product_inventory")
+  @@index([storeId])
+  @@index([productId])
+}
